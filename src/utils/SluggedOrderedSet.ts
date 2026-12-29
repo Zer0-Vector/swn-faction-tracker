@@ -281,8 +281,15 @@ export class SluggedCopyOnWriteArrayPoset<T extends SluggedEntity>
   protected doRemove(id: string): void {
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- existence has already been checked.
     const index = this.idMap.get(id)!;
-    this.elements.splice(index, 1);
     this.elements = [...this.elements];
+    this.elements.splice(index, 1);
+    this.reindexFrom(index);
+  }
+
+  private reindexFrom(start: number): void {
+    for (let i = start; i < this.elements.length; i++) {
+      this.idMap.set(this.elements[i].id, i);
+    }
   }
 
   get(id: string): Maybe<T> {
@@ -313,8 +320,9 @@ export class SluggedCopyOnWriteArrayPoset<T extends SluggedEntity>
       throw new Error(`Target index out of bounds: ${target}`);
     }
 
+    this.elements = [...this.elements];
     const [removed] = this.elements.splice(source, 1);
     this.elements.splice(target, 0, removed);
-    this.elements = [...this.elements];
+    this.reindexFrom(Math.min(source, target));
   }
 }

@@ -82,7 +82,7 @@ describe("NamedElementPoset(x => x, [], undefined)", () => {
   it("subscribers notified when element reordered", () => {
     const fn = vi.fn();
     poset.add({ name: "cb" });
-    poset.add({ name: "az" });
+    const moved = poset.add({ name: "az" });
     const unsubscribe = poset.subscribe(fn);
 
     expect(() => poset.reorder(1, 0)).not.toThrow();
@@ -91,7 +91,7 @@ describe("NamedElementPoset(x => x, [], undefined)", () => {
       type: "REORDER",
       previousIndex: 1,
       index: 0,
-      id: poset.slugGet("cb")?.id,
+      id: moved.id,
     });
     unsubscribe();
   });

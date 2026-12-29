@@ -98,6 +98,9 @@ describe.each([
     expect(set.getAll()).toEqual([e2, e3]);
     expect(set.get(e1.id)).toBeUndefined();
     expect(set.slugGet(e1.slug)).toBeUndefined();
+    expect(set.get(e3.id)).toBe(e3);
+    expect(set.remove(e3.id)).toBe(true);
+    expect(set.getAll()).toEqual([e2]);
   });
 
   it("removing an element that DNE returns false", () => {
@@ -115,6 +118,8 @@ describe.each([
     expect(set.getAll()).toEqual([e2, e1, e3]);
     set.reorder(1, 2);
     expect(set.getAll()).toEqual([e2, e3, e1]);
+    expect(set.remove(e1.id)).toBe(true);
+    expect(set.getAll()).toEqual([e2, e3]);
   });
 
   it("reordering index out of bounds throws", () => {
