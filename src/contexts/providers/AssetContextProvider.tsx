@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from "react";
+import React, { useEffect, useState } from "react";
 
 import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { ReadonlyPropsWithChildren } from "../../types/ReadonlyPropsWithChildren";
@@ -13,7 +13,11 @@ export function AssetContextProvider({ children }: ReadonlyPropsWithChildren) {
     []
   );
 
-  const assets = new AssetPoset(storedAssets);
+  // Consumers and subscriptions must share the same store across renders.
+  const [context] = useState<AssetContextType>(() => ({
+    assets: new AssetPoset(storedAssets),
+  }));
+  const { assets } = context;
 
   const locations = useLocations();
   const factions = useFactions();
@@ -50,12 +54,7 @@ export function AssetContextProvider({ children }: ReadonlyPropsWithChildren) {
       locationsUnsubscribe();
       factionsUnsubscribe();
     };
-  }, [assets, locations, factions]);
-
-  const context = useMemo<AssetContextType>(
-    () => ({ assets }),
-    []
-  );
+  }, [assets, locations, factions, setStoredAssets]);
 
   return (
     <AssetContext.Provider value={context}>{children}</AssetContext.Provider>
